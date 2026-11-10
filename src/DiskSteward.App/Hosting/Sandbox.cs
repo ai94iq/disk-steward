@@ -31,6 +31,43 @@ public static class Sandbox
         _ => null,
     };
 
+    // DISKSTEWARD_OFFSCREEN=1 opens the window far off-screen and never activates it, so scripted
+    // runs and PrintWindow captures do not take the user's focus.
+    private static bool OffScreen => Environment.GetEnvironmentVariable("DISKSTEWARD_OFFSCREEN") == "1";
+
+    public static void PlaceOffScreen(Window window)
+    {
+        if (!OffScreen) return;
+        // PrintWindow returns blank frames for an off-screen WPF window, so with
+        // DISKSTEWARD_SNAPSHOTS=<folder> the window renders itself to a PNG every 300 ms.
+        if (Environment.GetEnvironmentVariable("DISKSTEWARD_SNAPSHOTS") is { Length: > 0 } folder)
+        {
+            var frame = 0;
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            timer.Tick += (_, _) => Snapshot(window, Path.Combine(folder, $"frame-{frame++:D3}.png"));
+            window.Loaded += (_, _) => timer.Start();
+        }
+        window.ShowActivated = false;
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = -10000;
+        window.Top = -10000;
+    }
+
+    private static void Snapshot(Window window, string file)
+    {
+        if (window.Content is not System.Windows.Media.Visual root || window.ActualWidth < 1) return;
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        var fill = new System.Windows.Media.DrawingVisual();
+        using (var dc = fill.RenderOpen())
+            dc.DrawRectangle(window.Background ?? System.Windows.Media.Brushes.Black, null, new Rect(0, 0, window.ActualWidth, window.ActualHeight));
+        bitmap.Render(fill);
+        bitmap.Render(root);
+        var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var stream = File.Create(file);
+        png.Save(stream);
+    }
+
     public static void Apply(IServiceCollection services)
     {
         if (Root is not { } root) return;
@@ -52,6 +89,15 @@ public static class Sandbox
         services.AddSingleton<IInstalledApps>(apps);
         services.AddSingleton<IUninstallerRunner>(apps);
         services.AddSingleton(new LeftoverRoots([Path.Combine(root, "appdata")], [Path.Combine(root, "shortcuts")]));
+        // A message box pops up centred and takes focus, so an off-screen run answers Yes itself.
+        if (OffScreen) services.AddSingleton<IDialogService, YesDialogs>();
+    }
+
+    private sealed class YesDialogs : IDialogService
+    {
+        public Task ShowInfoAsync(string message) => Task.CompletedTask;
+        public Task ShowErrorAsync(string message) => Task.CompletedTask;
+        public Task<bool> ConfirmAsync(string message) => Task.FromResult(true);
     }
 
     // "Recycles" by moving into a folder inside the sandbox.

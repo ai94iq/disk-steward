@@ -40,7 +40,11 @@ public partial class App : Application
             var database = _host.Services.GetRequiredService<DatabaseInitializer>();
             await Task.Run(database.BackupAndMigrate);
 
-            _host.Services.GetRequiredService<MainWindow>().Show();
+            var window = _host.Services.GetRequiredService<MainWindow>();
+#if DEBUG
+            Sandbox.PlaceOffScreen(window);
+#endif
+            window.Show();
         }
         catch (Exception ex)
         {
