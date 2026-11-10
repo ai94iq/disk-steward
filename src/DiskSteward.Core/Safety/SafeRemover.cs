@@ -8,12 +8,19 @@ public sealed class SafeRemover(ProtectedPaths rules, IRecycleBin bin, Func<stri
     // their own. A path the OS cannot open to resolve is treated as "do not touch".
     private readonly Func<string, string?> _resolveRealPath = resolveRealPath ?? LinkResolver.RealPath;
 
-    // Every path that passes the checks goes to Windows in one operation, which is what keeps a
-    // few thousand cache files from taking minutes. If that operation fails part way, Windows
-    // does not say which item stopped it, so each item still there is checked again and gets
-    // its own attempt and its own reason. The folders above every path are held for the whole
-    // call, so what was checked is what Windows removes.
-    public IReadOnlyList<RemovalResult> Recycle(IEnumerable<string> paths)
+    // Items per call to Windows for many small files: big enough that thousands of cache files
+    // stay fast (each call costs about 17 ms), small enough that progress moves and a stop lands
+    // soon. A few big folders want 1, so each folder is a step of its own.
+    public const int ManyFilesBatch = 100;
+
+    // Paths that pass the checks go to Windows a batch at a time, which is what keeps a few
+    // thousand cache files from taking minutes. If a batch fails part way, Windows does not say
+    // which item stopped it, so each item still there is checked again and gets its own attempt
+    // and its own reason. The folders above every path are held for the whole call, so what was
+    // checked is what Windows removes. A stop is honoured between batches; what is left stays on
+    // disk as Skipped.
+    public IReadOnlyList<RemovalResult> Recycle(IEnumerable<string> paths, IProgress<RecycleProgress>? progress = null,
+        int batchSize = ManyFilesBatch, CancellationToken ct = default)
     {
         var results = new List<RemovalResult>();
         var eligible = new List<string>();
@@ -24,22 +31,37 @@ public sealed class SafeRemover(ProtectedPaths rules, IRecycleBin bin, Func<stri
             if (Refusal(path, pins) is { } refused) results.Add(refused);
             else eligible.Add(path);
         }
-        if (eligible.Count == 0) return results;
+        var done = 0;
+        foreach (var batch in eligible.Chunk(Math.Max(1, batchSize)))
+        {
+            if (ct.IsCancellationRequested)
+            {
+                results.AddRange(eligible.Skip(done).Select(p => new RemovalResult(p, RemovalOutcome.Skipped)));
+                break;
+            }
+            progress?.Report(new RecycleProgress(done, eligible.Count, batch[0]));
+            results.AddRange(RecycleBatch(batch, pins));
+            done += batch.Length;
+            progress?.Report(new RecycleProgress(done, eligible.Count, null));
+        }
+        return results;
+    }
 
+    private IEnumerable<RemovalResult> RecycleBatch(string[] batch, FolderPins pins)
+    {
         try
         {
-            bin.MoveToRecycleBin(eligible);
+            bin.MoveToRecycleBin(batch);
             // Windows can report success for a list it did not finish; trust what is left on disk.
-            results.AddRange(eligible.Select(p => Exists(p)
+            return batch.Select(p => Exists(p)
                 ? new RemovalResult(p, RemovalOutcome.Failed, "Still there after recycling.")
-                : new RemovalResult(p, RemovalOutcome.Recycled)));
+                : new RemovalResult(p, RemovalOutcome.Recycled)).ToList();
         }
         catch (Exception ex) when (IsRecycleError(ex))
         {
-            results.AddRange(eligible.Select(p => !Exists(p) ? new RemovalResult(p, RemovalOutcome.Recycled)
-                : Refusal(p, pins) ?? RecycleOne(p)));
+            return batch.Select(p => !Exists(p) ? new RemovalResult(p, RemovalOutcome.Recycled)
+                : Refusal(p, pins) ?? RecycleOne(p)).ToList();
         }
-        return results;
     }
 
     // Why a path may not go, checked while the folders above it are held; null when it may. The

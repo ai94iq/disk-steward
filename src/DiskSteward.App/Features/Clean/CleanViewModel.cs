@@ -63,6 +63,8 @@ public sealed partial class CleanViewModel : PageViewModel
 
     public ActivityLog Activity { get; } = [];
 
+    public RecycleRun Recycling { get; } = new();
+
     protected override async Task<bool> LoadCoreAsync(CancellationToken ct)
     {
         Clear();
@@ -121,7 +123,7 @@ public sealed partial class CleanViewModel : PageViewModel
         IsRecycling = true;
         try
         {
-            results = await Task.Run(() => _remover.Recycle(items.Select(i => i.Path)));
+            results = await Recycling.RunAsync(_remover, [.. items.Select(i => i.Path)], SafeRemover.ManyFilesBatch);
         }
         finally
         {

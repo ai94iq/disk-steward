@@ -166,6 +166,12 @@
     <!-- The only way anything is removed: ticked rows, this button, then a confirmation.
          Red, like every button that removes something. -->
     <DockPanel Grid.Row="3">
+      <ui:Button DockPanel.Dock="Right" Margin="{StaticResource InlineGap}" Command="{Binding Recycling.StopCommand}" Content="{l:Tr Analyze_Stop}"
+                 Visibility="{Binding IsRecycling, Converter={StaticResource BoolVisible}}">
+        <ui:Button.Icon>
+          <common:AppIconElement Kind="Stop" />
+        </ui:Button.Icon>
+      </ui:Button>
       <ui:Button DockPanel.Dock="Right" Appearance="Danger" Command="{Binding RecycleSelectedCommand}" Content="{l:Tr Analyze_Recycle}" ToolTip="Del">
         <ui:Button.Icon>
           <common:AppIconElement Kind="Delete" />
@@ -178,12 +184,16 @@
               <Setter Property="Text" Value="{Binding SelectedText}" />
               <Style.Triggers>
                 <DataTrigger Binding="{Binding IsRecycling}" Value="True">
-                  <Setter Property="Text" Value="{l:Tr Common_Recycling}" />
+                  <Setter Property="Text" Value="{Binding Recycling.CountText}" />
                 </DataTrigger>
               </Style.Triggers>
             </Style>
           </TextBlock.Style>
         </TextBlock>
+        <ProgressBar Margin="{StaticResource LabelSpacing}" Maximum="100" Value="{Binding Recycling.Percent}"
+                     Visibility="{Binding IsRecycling, Converter={StaticResource BoolVisible}}" />
+        <TextBlock Style="{StaticResource TertiaryText}" TextTrimming="CharacterEllipsis" Text="{Binding Recycling.CurrentPath}"
+                   Visibility="{Binding IsRecycling, Converter={StaticResource BoolVisible}}" />
         <TextBlock Style="{StaticResource TertiaryText}" TextWrapping="Wrap" Text="{l:Tr Analyze_Hint}" />
       </StackPanel>
     </DockPanel>

@@ -52,6 +52,8 @@ public sealed partial class AnalyzeViewModel : PageViewModel
 
     public ActivityLog Activity { get; } = [];
 
+    public RecycleRun Recycling { get; } = new();
+
     // While ticked items move to the Recycle Bin: the footer says so and the button waits.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RecycleSelectedCommand))]
@@ -102,7 +104,7 @@ public sealed partial class AnalyzeViewModel : PageViewModel
         IsRecycling = true;
         try
         {
-            results = await Task.Run(() => _remover.Recycle(picked.Select(n => n.Path)));
+            results = await Recycling.RunAsync(_remover, [.. picked.Select(n => n.Path)], batchSize: 1); // a few big folders, one step each
         }
         finally
         {

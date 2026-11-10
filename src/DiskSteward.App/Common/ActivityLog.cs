@@ -20,6 +20,8 @@ public sealed class ActivityLog : ObservableCollection<ActivityEntry>
     {
         var recycled = results.Count(r => r.Outcome == RemovalOutcome.Recycled);
         if (recycled > 0) Add(Tr.Format("Common_LogRecycled", recycled));
+        var skipped = results.Count(r => r.Outcome == RemovalOutcome.Skipped);
+        if (skipped > 0) Add(Tr.Format("Common_LogRecycleStopped", skipped));
         foreach (var result in results)
         {
             switch (result.Outcome)

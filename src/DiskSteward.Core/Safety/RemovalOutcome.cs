@@ -7,4 +7,5 @@ public enum RemovalOutcome
     NotRecyclable,
     Missing,
     Failed,
+    Skipped,
 }

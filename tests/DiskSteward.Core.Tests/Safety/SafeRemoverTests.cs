@@ -52,7 +52,7 @@ public sealed class SafeRemoverTests : IDisposable
         var resolved = false;
         var remover = Remover(p => { resolved = true; return p; }, []);
 
-        var results = remover.Recycle([leaf]);
+        var results = remover.Recycle([leaf], ct: TestContext.Current.CancellationToken);
 
         Assert.False(resolved);
         Assert.Contains(leaf, Binned());
@@ -87,6 +87,43 @@ public sealed class SafeRemoverTests : IDisposable
         isRecyclableDrive: _ => true,
         resolveRealPath: resolve);
 
+    [Fact]
+    public void Recycles_in_batches_and_reports_each_one()
+    {
+        var paths = Enumerable.Range(0, 5).Select(i => Make($"item{i}")).ToList();
+        var reports = new List<RecycleProgress>();
+        var remover = Remover();
+
+        var results = remover.Recycle(paths, new SyncProgress(reports.Add), batchSize: 2, ct: TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, _bin.ReceivedCalls().Count());
+        Assert.All(results, r => Assert.Equal(RemovalOutcome.Recycled, r.Outcome));
+        Assert.Equal([2, 4, 5], reports.Where(r => r.CurrentPath is null).Select(r => r.Done));
+        Assert.All(reports, r => Assert.Equal(5, r.Total));
+    }
+
+    [Fact]
+    public void A_stop_between_batches_leaves_the_rest_on_disk_as_skipped()
+    {
+        var paths = Enumerable.Range(0, 4).Select(i => Make($"item{i}")).ToList();
+        using var stop = new CancellationTokenSource();
+        var remover = Remover();
+        _whileRecycling = stop.Cancel;
+
+        var results = remover.Recycle(paths, batchSize: 2, ct: stop.Token);
+
+        Assert.Equal(2, results.Count(r => r.Outcome == RemovalOutcome.Recycled));
+        var skipped = results.Where(r => r.Outcome == RemovalOutcome.Skipped).ToList();
+        Assert.Equal(2, skipped.Count);
+        Assert.All(skipped, r => Assert.True(Directory.Exists(r.Path)));
+    }
+
+    // Progress<T> posts to a context; tests need each report at once, in order.
+    private sealed class SyncProgress(Action<RecycleProgress> report) : IProgress<RecycleProgress>
+    {
+        public void Report(RecycleProgress value) => report(value);
+    }
+
     private string Make(string name)
     {
         var path = Path.Combine(_root, name);
@@ -99,7 +136,7 @@ public sealed class SafeRemoverTests : IDisposable
     {
         var cache = Make("cache");
 
-        var results = Remover().Recycle([cache]);
+        var results = Remover().Recycle([cache], ct: TestContext.Current.CancellationToken);
 
         Assert.Contains(cache, Binned());
         Assert.Equal(RemovalOutcome.Recycled, Assert.Single(results).Outcome);
@@ -110,7 +147,7 @@ public sealed class SafeRemoverTests : IDisposable
     {
         var keep = Make("keep");
 
-        var results = Remover(keep).Recycle([keep]);
+        var results = Remover(keep).Recycle([keep], ct: TestContext.Current.CancellationToken);
 
         Assert.Empty(Binned());
         Assert.Equal(RemovalOutcome.Protected, Assert.Single(results).Outcome);
@@ -122,7 +159,7 @@ public sealed class SafeRemoverTests : IDisposable
         var cache = Make("cache");
         var remover = new SafeRemover(new ProtectedPaths(new ProtectedRoots(@"Z:\W", [], @"Z:\P", @"Z:\U", @"Z:\O", [])), _bin, _ => false, resolveRealPath: p => p);
 
-        var results = remover.Recycle([cache]);
+        var results = remover.Recycle([cache], ct: TestContext.Current.CancellationToken);
 
         Assert.Empty(Binned());
         Assert.Equal(RemovalOutcome.NotRecyclable, Assert.Single(results).Outcome);
@@ -134,7 +171,7 @@ public sealed class SafeRemoverTests : IDisposable
         var parent = Make("parent");
         var child = Make(Path.Combine("parent", "child"));
 
-        var results = Remover().Recycle([child, parent]);
+        var results = Remover().Recycle([child, parent], ct: TestContext.Current.CancellationToken);
 
         Assert.Contains(parent, Binned());
         Assert.DoesNotContain(child, Binned());
@@ -146,7 +183,7 @@ public sealed class SafeRemoverTests : IDisposable
     {
         var paths = Enumerable.Range(0, 50).Select(i => Make($"cache{i}")).ToArray();
 
-        var results = Remover().Recycle(paths);
+        var results = Remover().Recycle(paths, ct: TestContext.Current.CancellationToken);
 
         Assert.Single(_bin.ReceivedCalls());
         Assert.All(results, r => Assert.Equal(RemovalOutcome.Recycled, r.Outcome));
@@ -155,7 +192,7 @@ public sealed class SafeRemoverTests : IDisposable
     [Fact]
     public void Missing_paths_are_reported_not_failed()
     {
-        var results = Remover().Recycle([Path.Combine(_root, "gone")]);
+        var results = Remover().Recycle([Path.Combine(_root, "gone")], ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(RemovalOutcome.Missing, Assert.Single(results).Outcome);
     }
@@ -167,7 +204,7 @@ public sealed class SafeRemoverTests : IDisposable
         var good = Make("good");
         _refusedByWindows.Add(bad);
 
-        var results = Remover().Recycle([bad, good]);
+        var results = Remover().Recycle([bad, good], ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(RemovalOutcome.Failed, results.Single(r => r.Path == bad).Outcome);
         Assert.Equal(RemovalOutcome.Recycled, results.Single(r => r.Path == good).Outcome);
@@ -180,7 +217,7 @@ public sealed class SafeRemoverTests : IDisposable
         var stuck = Make("stuck");
         _leftByWindows.Add(stuck);
 
-        var results = Remover().Recycle([gone, stuck]);
+        var results = Remover().Recycle([gone, stuck], ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(RemovalOutcome.Recycled, results.Single(r => r.Path == gone).Outcome);
         Assert.Equal(RemovalOutcome.Failed, results.Single(r => r.Path == stuck).Outcome);
@@ -196,7 +233,7 @@ public sealed class SafeRemoverTests : IDisposable
             new ProtectedPaths(new ProtectedRoots(@"Z:\Windows", [@"Z:\prot"], @"Z:\P", @"Z:\U", @"Z:\own", [])),
             _bin, _ => true, resolveRealPath: _ => @"Z:\prot\inside");
 
-        var results = remover.Recycle([cache]);
+        var results = remover.Recycle([cache], ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(RemovalOutcome.Protected, Assert.Single(results).Outcome);
         Assert.Empty(Binned());
@@ -213,7 +250,7 @@ public sealed class SafeRemoverTests : IDisposable
             _bin, _ => true, resolveRealPath: p => ++checks == 1 ? p : @"Z:\prot\inside");
         _windowsFails = true;
 
-        var results = remover.Recycle([cache]);
+        var results = remover.Recycle([cache], ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(RemovalOutcome.Protected, Assert.Single(results).Outcome);
         Assert.Single(_bin.ReceivedCalls());
@@ -234,7 +271,7 @@ public sealed class SafeRemoverTests : IDisposable
             return p;
         }, []);
 
-        remover.Recycle([item]);
+        remover.Recycle([item], ct: TestContext.Current.CancellationToken);
 
         Assert.NotNull(moveError);
         Assert.True(Directory.Exists(parent));
@@ -246,7 +283,7 @@ public sealed class SafeRemoverTests : IDisposable
         var cache = Make("cache");
         var remover = Remover(_ => null, []);
 
-        var results = remover.Recycle([cache]);
+        var results = remover.Recycle([cache], ct: TestContext.Current.CancellationToken);
 
         Assert.Equal(RemovalOutcome.Failed, Assert.Single(results).Outcome);
         Assert.Empty(Binned());
@@ -281,7 +318,7 @@ public sealed class SafeRemoverTests : IDisposable
             var remover = new SafeRemover(
                 new ProtectedPaths(new ProtectedRoots(@"Z:\W", [], @"Z:\P", @"Z:\U", @"Z:\O", [])), _bin, _ => true);
 
-            remover.Recycle([item]);
+            remover.Recycle([item], ct: TestContext.Current.CancellationToken);
 
             Assert.Empty(allowed);
         }
@@ -310,7 +347,7 @@ public sealed class SafeRemoverTests : IDisposable
                 new ProtectedPaths(new ProtectedRoots(@"Z:\W", [protectedTarget], @"Z:\P", @"Z:\U", @"Z:\O", [])),
                 _bin, _ => true);
 
-            var results = remover.Recycle([Path.Combine(cache, "keep.txt")]);
+            var results = remover.Recycle([Path.Combine(cache, "keep.txt")], ct: TestContext.Current.CancellationToken);
 
             Assert.Equal(RemovalOutcome.Protected, Assert.Single(results).Outcome);
             Assert.Empty(Binned());
