@@ -2,7 +2,7 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-13
 
 ### Added
 - Optimize page: flush the DNS cache, or restart Explorer to clear stale shell icons and locked
