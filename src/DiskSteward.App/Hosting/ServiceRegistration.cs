@@ -42,8 +42,10 @@ public static class ServiceRegistration
         // Engine (DiskSteward.Core). Removal only ever goes through SafeRemover.
         services.AddSingleton(new ProtectedPaths(ProtectedRoots.ForCurrentUser(AppPaths.Root)));
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
+        services.AddSingleton<RecycleBinAvailability>();
         services.AddSingleton(sp => new SafeRemover(
-            sp.GetRequiredService<ProtectedPaths>(), sp.GetRequiredService<IRecycleBin>(), IsOnFixedDrive));
+            sp.GetRequiredService<ProtectedPaths>(), sp.GetRequiredService<IRecycleBin>(),
+            path => IsOnFixedDrive(path) && sp.GetRequiredService<RecycleBinAvailability>().IsAvailable(path)));
         services.AddSingleton<IFolderScanner, FolderScanner>();
         services.AddTransient<IMonitorService, WindowsMonitor>();
         services.AddSingleton(sp => new CleanScanner(

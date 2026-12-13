@@ -54,7 +54,7 @@
   <data name="Apps_ColName" xml:space="preserve"><value>الاسم</value></data>
   <data name="Apps_Search" xml:space="preserve"><value>ابحث في التطبيقات</value></data>
   <data name="Apps_SortBy" xml:space="preserve"><value>الترتيب حسب</value></data>
-  <data name="Apps_SortDate" xml:space="preserve"><value>تاريخ التثبيت</value></data>
+  <data name="Apps_SortDate" xml:space="preserve"><value>التاريخ</value></data>
   <data name="Apps_SortName" xml:space="preserve"><value>الاسم (أ إلى ي)</value></data>
   <data name="Apps_SortSize" xml:space="preserve"><value>الحجم</value></data>
   <data name="Apps_StillInstalled" xml:space="preserve"><value>ما زال {0} مثبتًا. أُلغيت أداة الإزالة أو لم تنتهِ.</value></data>
@@ -236,7 +236,9 @@
   <data name="Theme_System" xml:space="preserve"><value>حسب النظام</value></data>
   <data name="Apps_Store" xml:space="preserve"><value>المتجر</value></data>
   <data name="Apps_StoreConfirm" xml:space="preserve"><value>سيفتح هذا الإعدادات حيث يمكن إزالة {0}. هل تريد المتابعة؟</value></data>
+  <data name="Apps_Package" xml:space="preserve"><value>حزمة</value></data>
   <data name="Apps_StoreOpened" xml:space="preserve"><value>فُتحت الإعدادات لإزالة {0}.</value></data>
+  <data name="Apps_UpdatedOn" xml:space="preserve"><value>آخر تحديث {0}</value></data>
   <data name="Clean_LogRecovered" xml:space="preserve"><value>نُسخ {0} عنصر محادثة إلى مجلد الاستعادة ({1}): {2}</value></data>
   <data name="Clean_LogRecoverySkipped" xml:space="preserve"><value>لم يُنسخ {0} عنصر، لذلك بقي في مكانه.</value></data>
   <data name="Installers_Age" xml:space="preserve"><value>قبل {0} يوم</value></data>

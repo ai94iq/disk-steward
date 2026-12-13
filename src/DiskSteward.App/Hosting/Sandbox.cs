@@ -150,7 +150,9 @@ public static class Sandbox
                 .Select(dir => new InstalledApp(Path.GetFileName(dir), Path.GetFileName(dir), "Sandbox", "1.0", 1L << 20,
                     new DateTime(2026, 1, 1), "sandbox", dir))
                 .Append(new InstalledApp("sandbox-store", "Sandbox Store App", "Sandbox", "2.0", 0,
-                    new DateTime(2026, 3, 4), "", null, null, AppSource.Store)),
+                    new DateTime(2026, 3, 4), "", null, null, AppSource.Store, StoreSigned: true))
+                .Append(new InstalledApp("sandbox-side", "Sandbox Side App", "Sandbox", "1.4", 0,
+                    new DateTime(2026, 5, 6), "", null, null, AppSource.Store, StoreSigned: false)),
         ];
 
         public bool IsInstalled(InstalledApp app) => !_removed.Contains(app.Key);

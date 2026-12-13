@@ -54,7 +54,7 @@
   <data name="Apps_ColName" xml:space="preserve"><value>Name</value></data>
   <data name="Apps_Search" xml:space="preserve"><value>Search apps</value></data>
   <data name="Apps_SortBy" xml:space="preserve"><value>Sort by</value></data>
-  <data name="Apps_SortDate" xml:space="preserve"><value>Install date</value></data>
+  <data name="Apps_SortDate" xml:space="preserve"><value>Date</value></data>
   <data name="Apps_SortName" xml:space="preserve"><value>Name (A to Z)</value></data>
   <data name="Apps_SortSize" xml:space="preserve"><value>Size</value></data>
   <data name="Apps_StillInstalled" xml:space="preserve"><value>{0} is still installed. The uninstaller was cancelled or did not finish.</value></data>
@@ -236,7 +236,9 @@
   <data name="Theme_System" xml:space="preserve"><value>Use system setting</value></data>
   <data name="Apps_Store" xml:space="preserve"><value>Store</value></data>
   <data name="Apps_StoreConfirm" xml:space="preserve"><value>This opens Settings, where {0} is removed. Continue?</value></data>
+  <data name="Apps_Package" xml:space="preserve"><value>Package</value></data>
   <data name="Apps_StoreOpened" xml:space="preserve"><value>Settings opened to remove {0}.</value></data>
+  <data name="Apps_UpdatedOn" xml:space="preserve"><value>Updated {0}</value></data>
   <data name="Clean_LogRecovered" xml:space="preserve"><value>Copied {0} chat items to the recovery folder ({1}): {2}</value></data>
   <data name="Clean_LogRecoverySkipped" xml:space="preserve"><value>{0} items could not be copied, so they stayed in place.</value></data>
   <data name="Installers_Age" xml:space="preserve"><value>{0} days ago</value></data>

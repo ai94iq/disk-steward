@@ -41,10 +41,11 @@ public sealed class StoreApps(ILogger<StoreApps> log) : IInstalledApps
         }
     }
 
+    // Every package the user can remove, not only Store-signed ones: SignatureKind says who
+    // signed the package, so a sideloaded MSIX would otherwise be missing from the list.
     private static bool IsUserApp(Package package) =>
         !package.IsFramework
         && !package.IsResourcePackage
-        && package.SignatureKind == PackageSignatureKind.Store
         && package.InstalledLocation is { } location
         && !location.Path.StartsWith(WindowsFolder, StringComparison.OrdinalIgnoreCase);
 
@@ -60,7 +61,8 @@ public sealed class StoreApps(ILogger<StoreApps> log) : IInstalledApps
                 package.PublisherDisplayName,
                 $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}",
                 package.InstalledLocation.Path,
-                package.InstalledDate.DateTime);
+                package.InstalledDate.DateTime,
+                storeSigned: package.SignatureKind == PackageSignatureKind.Store);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
