@@ -2,7 +2,7 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-13
 
 ### Fixed
 - A fixed drive whose Recycle Bin is switched off for the drive, or disabled by the
