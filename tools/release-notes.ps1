@@ -18,9 +18,9 @@ $section
 
 ### Install
 
-Download $msi below, or build from source with the .NET SDK named in global.json (build.bat
-publishes, package.bat builds the MSI). The MSI is unsigned, so Windows SmartScreen may warn;
-the .sha256 file beside it holds its hash.
+Download $msi below, or build from source with the .NET SDK named in global.json
+(build.bat publishes, package.bat builds the MSI). The MSI is unsigned, so Windows
+SmartScreen may warn; the .sha256 file beside it holds its hash.
 "@
 New-Item -ItemType Directory -Force -Path (Split-Path $OutFile) | Out-Null
 Set-Content -Path $OutFile -Value $body -Encoding utf8
