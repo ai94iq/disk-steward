@@ -2,6 +2,15 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [1.0.0] - 2026-12-13
+
+### Stable
+- First stable release. Seven pages (Monitor, Clean, Apps, Analyze, Optimize, Purge, Installers) plus
+  Settings, English and Arabic, the Recycle Bin guard on every removal path, and 274 tests.
+- Removal, path and link handling, protected folders, Store apps, the monitor readings and the
+  maintenance steps were checked against Microsoft's own documentation. The fixes from that audit
+  shipped in 0.2.1; the remaining checks live in the test suite.
+
 ## [0.2.1] - 2026-12-13
 
 ### Fixed
