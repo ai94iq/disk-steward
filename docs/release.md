@@ -16,7 +16,7 @@
 
    The exe is signed before the MSI is packaged, so the MSI carries the signed exe; the MSI is
    then signed itself.
-5. Test on a Windows 10 22H2 VM and on Windows 11, as a standard user: fresh install, upgrade from the previous MSI, launch, uninstall (user data must remain), downgrade blocked.
+5. Test on a Windows 10 22H2 VM and on Windows 11, as a standard user: fresh install, upgrade from the previous MSI, launch, uninstall (user data must remain), downgrade blocked. Then run the removal guard check on a scratch volume, in an elevated shell: `pwsh tools/verify-recycle-bin.ps1` must print PASS.
 6. Commit: `repo: build: release vX.Y.Z` with the changelog summary in the body.
 7. Tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
 8. Push the tag: CI (`.github/workflows/ci.yml`) runs the tests, builds the MSI and attaches

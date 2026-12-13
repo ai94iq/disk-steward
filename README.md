@@ -84,5 +84,6 @@ removed by the app.
 - [docs/architecture.md](docs/architecture.md) - projects and dependencies.
 - [docs/localization.md](docs/localization.md) - Arabic and English strings.
 - [docs/release.md](docs/release.md) - release checklist.
+- [docs/testing.md](docs/testing.md) - the test routes and live checks.
 - [docs/database.md](docs/database.md), [docs/known-issues.md](docs/known-issues.md),
   [docs/decisions/](docs/decisions/).
