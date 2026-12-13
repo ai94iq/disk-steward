@@ -42,9 +42,24 @@ public sealed class RecyclePolicyTests
         Assert.False(new WindowsRecyclePolicy(new Flags()).DeletesPermanently(Root()));
     }
 
+    [Fact]
+    public void The_volume_key_is_named_after_the_brace_guid()
+    {
+        var flags = new Flags();
+
+        _ = new WindowsRecyclePolicy(flags).DeletesPermanently(Root());
+
+        Assert.Matches(@"BitBucket\\Volume\\\{[0-9a-fA-F-]{36}\}$", flags.LastPath);
+    }
+
     private sealed class Flags(params (RegistryHive Hive, string Path, string Name)[] set) : IRegistryFlags
     {
-        public bool HasDword(RegistryHive hive, string path, string name) =>
-            set.Any(flag => flag.Hive == hive && flag.Name == name && (flag.Path == path || path.StartsWith(flag.Path + @"\", StringComparison.Ordinal)));
+        public string? LastPath { get; private set; }
+
+        public bool HasDword(RegistryHive hive, string path, string name)
+        {
+            LastPath = path;
+            return set.Any(flag => flag.Hive == hive && flag.Name == name && (flag.Path == path || path.StartsWith(flag.Path + @"\", StringComparison.Ordinal)));
+        }
     }
 }

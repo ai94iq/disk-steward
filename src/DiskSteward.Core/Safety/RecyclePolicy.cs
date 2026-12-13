@@ -34,13 +34,20 @@ public sealed class WindowsRecyclePolicy(IRegistryFlags? flags = null) : IRecycl
         _flags.HasDword(RegistryHive.LocalMachine, PoliciesExplorer, "NoRecycleFiles")
         || _flags.HasDword(RegistryHive.CurrentUser, PoliciesExplorer, "NoRecycleFiles");
 
+    // Explorer names the key after the brace GUID alone ("...\Volume\{guid}"), while
+    // GetVolumeNameForVolumeMountPoint returns "\\?\Volume{guid}\"; the prefix and slash are
+    // dropped, or the lookup lands on a key Explorer never writes.
     private bool VolumeDeletesPermanently(string volumeRoot)
     {
         if (!OperatingSystem.IsWindows()) return false;
         var name = new StringBuilder(64);
         if (!GetVolumeNameForVolumeMountPointW(volumeRoot, name, (uint)name.Capacity)) return false;
-        var volume = name.ToString().TrimEnd('\\');
-        return volume.Length > 0 && _flags.HasDword(RegistryHive.CurrentUser, $@"{BitBucketVolumes}\{volume}", "NukeOnDelete");
+        var text = name.ToString();
+        var open = text.IndexOf('{', StringComparison.Ordinal);
+        var close = text.IndexOf('}', StringComparison.Ordinal);
+        if (open < 0 || close <= open) return false;
+        var volume = text[open..(close + 1)];
+        return _flags.HasDword(RegistryHive.CurrentUser, $@"{BitBucketVolumes}\{volume}", "NukeOnDelete");
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
