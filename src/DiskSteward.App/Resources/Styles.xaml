@@ -3,6 +3,7 @@
                     xmlns:common="clr-namespace:DiskSteward.App.Common">
   <!-- Shared resources only. Feature-specific styles stay in the feature folder. -->
   <common:LoadStateToVisibilityConverter x:Key="LoadStateVisible" />
+  <BooleanToVisibilityConverter x:Key="BoolVisible" />
   <common:LoadLevelBrushConverter x:Key="LoadLevelBrush" />
 
   <!-- Spacing tokens (4 px grid). Use these instead of literal margins. -->

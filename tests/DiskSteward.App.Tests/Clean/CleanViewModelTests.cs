@@ -31,7 +31,8 @@ public sealed class CleanViewModelTests : IDisposable
     {
         var rules = new ProtectedPaths(new ProtectedRoots(@"Z:\Windows", [], @"Z:\ProgramData", @"Z:\Users\me", @"Z:\own", []));
         return new CleanViewModel(new CleanScanner(new FolderScanner(), rules, []), targets, new SafeRemover(rules, _bin, _ => true),
-            _dialogs, NullLogger<CleanViewModel>.Instance) { RefreshInterval = TimeSpan.FromMilliseconds(1) };
+            _dialogs, new RecoveryCopy(Path.Combine(_root, "recovery")), NullLogger<CleanViewModel>.Instance)
+        { RefreshInterval = TimeSpan.FromMilliseconds(1) };
     }
 
     [Fact]
@@ -52,6 +53,22 @@ public sealed class CleanViewModelTests : IDisposable
         Assert.Equal(500, vm.TotalBytes);
         Assert.False(vm.IsScanning);
         Assert.NotEmpty(vm.Activity);
+    }
+
+    [Fact]
+    public async Task Ai_chats_are_copied_to_recovery_before_they_are_recycled()
+    {
+        var chats = Folder("claude", ("a.jsonl", 120));
+        var vm = Create(new CleanTarget("claude-chats", CleanCategory.AiTools, chats));
+        await vm.EnsureLoadedAsync();
+        vm.Categories.SelectMany(c => c.Targets).Single().IsSelected = true;
+        _dialogs.ConfirmAsync(Arg.Any<string>()).Returns(true);
+
+        await vm.RecycleSelectedCommand.ExecuteAsync(null);
+
+        var copied = Directory.EnumerateFiles(Path.Combine(_root, "recovery"), "*", SearchOption.AllDirectories).ToList();
+        Assert.Single(copied);
+        Assert.Contains(Path.Combine(chats, "a.jsonl"), Binned());
     }
 
     [Fact]

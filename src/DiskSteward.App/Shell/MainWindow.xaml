@@ -8,6 +8,10 @@
                  xmlns:clean="clr-namespace:DiskSteward.App.Features.Clean"
                  xmlns:apps="clr-namespace:DiskSteward.App.Features.Apps"
                  xmlns:monitor="clr-namespace:DiskSteward.App.Features.Monitor"
+                 xmlns:optimize="clr-namespace:DiskSteward.App.Features.Optimize"
+                 xmlns:purge="clr-namespace:DiskSteward.App.Features.Purge"
+                 xmlns:installers="clr-namespace:DiskSteward.App.Features.Installers"
+                 xmlns:settings="clr-namespace:DiskSteward.App.Features.Settings"
                  Title="{l:Tr App_Name}"
                  Width="1200"
                  Height="800"
@@ -54,7 +58,29 @@
             <common:AppIconElement Kind="DataPie" />
           </ui:NavigationViewItem.Icon>
         </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="{l:Tr Nav_Optimize}" TargetPageType="{x:Type optimize:OptimizePage}">
+          <ui:NavigationViewItem.Icon>
+            <common:AppIconElement Kind="WindowWrench" />
+          </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="{l:Tr Nav_Purge}" TargetPageType="{x:Type purge:PurgePage}">
+          <ui:NavigationViewItem.Icon>
+            <common:AppIconElement Kind="Cube" />
+          </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="{l:Tr Nav_Installers}" TargetPageType="{x:Type installers:InstallersPage}">
+          <ui:NavigationViewItem.Icon>
+            <common:AppIconElement Kind="AppFolder" />
+          </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
       </ui:NavigationView.MenuItems>
+      <ui:NavigationView.FooterMenuItems>
+        <ui:NavigationViewItem Content="{l:Tr Nav_Settings}" TargetPageType="{x:Type settings:SettingsPage}">
+          <ui:NavigationViewItem.Icon>
+            <common:AppIconElement Kind="Settings" />
+          </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+      </ui:NavigationView.FooterMenuItems>
     </ui:NavigationView>
   </Grid>
 </ui:FluentWindow>

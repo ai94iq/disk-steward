@@ -14,20 +14,24 @@ namespace DiskSteward.App.Hosting;
 //   <folder>\apps, \appdata    fake installs and their leftovers for Apps
 //   <folder>\RecycleBin        where "recycled" items go, unless DISKSTEWARD_SANDBOX_BIN=windows
 //                              sends them (sandbox files only) to the real Recycle Bin
-// DISKSTEWARD_PAGE=Clean|Apps|Analyze|Monitor picks the start page. The folder must already hold
+// DISKSTEWARD_PAGE=Clean|Apps|Analyze|Monitor|Optimize|Purge|Installers|Settings picks the start page. The folder must already hold
 // the fake data (tools/sandbox.ps1 makes it).
 public static class Sandbox
 {
     public static string? Root { get; } = Environment.GetEnvironmentVariable("DISKSTEWARD_SANDBOX") is { Length: > 0 } root
         && Directory.Exists(root) ? Path.GetFullPath(root) : null;
 
-    // One of the four pages by name; anything else is ignored rather than loaded as a type name.
+    // One of the pages by name; anything else is ignored rather than loaded as a type name.
     public static Type? StartPage => Environment.GetEnvironmentVariable("DISKSTEWARD_PAGE") switch
     {
         "Clean" => typeof(Features.Clean.CleanPage),
         "Apps" => typeof(Features.Apps.AppsPage),
         "Analyze" => typeof(Features.Analyze.AnalyzePage),
         "Monitor" => typeof(Features.Monitor.MonitorPage),
+        "Optimize" => typeof(Features.Optimize.OptimizePage),
+        "Purge" => typeof(Features.Purge.PurgePage),
+        "Installers" => typeof(Features.Installers.InstallersPage),
+        "Settings" => typeof(Features.Settings.SettingsPage),
         _ => null,
     };
 
@@ -89,6 +93,8 @@ public static class Sandbox
         services.AddSingleton<IInstalledApps>(apps);
         services.AddSingleton<IUninstallerRunner>(apps);
         services.AddSingleton(new LeftoverRoots([Path.Combine(root, "appdata")], [Path.Combine(root, "shortcuts")]));
+        services.AddSingleton(new InstallerFolders([Path.Combine(root, "installers")]));
+        services.AddSingleton(new PurgeOptions(Path.Combine(root, "projects")));
         // A message box pops up centred and takes focus, so an off-screen run answers Yes itself.
         if (OffScreen) services.AddSingleton<IDialogService, YesDialogs>();
     }
@@ -98,6 +104,7 @@ public static class Sandbox
         public Task ShowInfoAsync(string message) => Task.CompletedTask;
         public Task ShowErrorAsync(string message) => Task.CompletedTask;
         public Task<bool> ConfirmAsync(string message) => Task.FromResult(true);
+        public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
     }
 
     // "Recycles" by moving into a folder inside the sandbox.
@@ -141,7 +148,9 @@ public static class Sandbox
             .. Directory.EnumerateDirectories(Path.Combine(root, "apps"))
                 .Where(dir => !_removed.Contains(Path.GetFileName(dir)))
                 .Select(dir => new InstalledApp(Path.GetFileName(dir), Path.GetFileName(dir), "Sandbox", "1.0", 1L << 20,
-                    new DateTime(2026, 1, 1), "sandbox", dir)),
+                    new DateTime(2026, 1, 1), "sandbox", dir))
+                .Append(new InstalledApp("sandbox-store", "Sandbox Store App", "Sandbox", "2.0", 0,
+                    new DateTime(2026, 3, 4), "", null, null, AppSource.Store)),
         ];
 
         public bool IsInstalled(InstalledApp app) => !_removed.Contains(app.Key);

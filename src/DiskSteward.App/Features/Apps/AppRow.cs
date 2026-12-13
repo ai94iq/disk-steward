@@ -7,7 +7,9 @@ public sealed partial class AppRow(InstalledApp app, IDateFormatter dates) : Obs
 {
     public InstalledApp App { get; } = app;
     public string Name => App.Name;
-    public string Detail { get; } = string.Join(", ", new[] { app.Publisher, app.Version }.Where(s => !string.IsNullOrEmpty(s)));
+    public bool IsStore => App.Source == AppSource.Store;
+    public string Detail { get; } = string.Join(", ", new[] { app.Publisher, app.Version, app.Source == AppSource.Store ? Tr.Get("Apps_Store") : null }
+        .Where(s => !string.IsNullOrEmpty(s)));
     // Many installers report neither; an empty cell would read as a failed load.
     public bool HasSize => App.SizeBytes > 0;
     public bool HasDate => App.InstallDate is not null;

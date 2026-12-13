@@ -234,4 +234,51 @@
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Use system setting</value></data>
+  <data name="Apps_Store" xml:space="preserve"><value>Store</value></data>
+  <data name="Apps_StoreConfirm" xml:space="preserve"><value>This opens Settings, where {0} is removed. Continue?</value></data>
+  <data name="Apps_StoreOpened" xml:space="preserve"><value>Settings opened to remove {0}.</value></data>
+  <data name="Clean_LogRecovered" xml:space="preserve"><value>Copied {0} chat items to the recovery folder ({1}): {2}</value></data>
+  <data name="Clean_LogRecoverySkipped" xml:space="preserve"><value>{0} items could not be copied, so they stayed in place.</value></data>
+  <data name="Installers_Age" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Installers_Count" xml:space="preserve"><value>{0} files, {1}</value></data>
+  <data name="Installers_Hint" xml:space="preserve"><value>Installer files in Downloads and on the Desktop. Nothing is ticked, and ticked files go to the Recycle Bin.</value></data>
+  <data name="Installers_Nothing" xml:space="preserve"><value>No installer files in Downloads or on the Desktop.</value></data>
+  <data name="Installers_Selected" xml:space="preserve"><value>{0} selected, {1}</value></data>
+  <data name="Installers_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Nav_Installers" xml:space="preserve"><value>Installers</value></data>
+  <data name="Nav_Optimize" xml:space="preserve"><value>Optimize</value></data>
+  <data name="Nav_Purge" xml:space="preserve"><value>Purge</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Optimize_ConfirmDns" xml:space="preserve"><value>Flush the DNS cache?</value></data>
+  <data name="Optimize_ConfirmShell" xml:space="preserve"><value>Restart Explorer? Open File Explorer windows close.</value></data>
+  <data name="Optimize_DoneDns" xml:space="preserve"><value>DNS cache flushed.</value></data>
+  <data name="Optimize_DoneShell" xml:space="preserve"><value>Explorer restarted.</value></data>
+  <data name="Optimize_Failed" xml:space="preserve"><value>The step failed: {0}</value></data>
+  <data name="Optimize_Flush" xml:space="preserve"><value>Flush the DNS cache</value></data>
+  <data name="Optimize_FlushHint" xml:space="preserve"><value>Empties the cache of looked-up names, so every address is resolved again.</value></data>
+  <data name="Optimize_Run" xml:space="preserve"><value>Run</value></data>
+  <data name="Optimize_Shell" xml:space="preserve"><value>Restart Explorer</value></data>
+  <data name="Optimize_ShellHint" xml:space="preserve"><value>Closes File Explorer windows and lets go of stale shell icons and locked shell files.</value></data>
+  <data name="Optimize_Summary" xml:space="preserve"><value>Maintenance that needs no admin</value></data>
+  <data name="Purge_Choose" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="Purge_Found" xml:space="preserve"><value>{0} places, {1}</value></data>
+  <data name="Purge_Hint" xml:space="preserve"><value>Choose a folder of projects. Their build output is listed here, unticked.</value></data>
+  <data name="Purge_Nothing" xml:space="preserve"><value>No build output under this folder. Choose another one.</value></data>
+  <data name="Purge_Pick" xml:space="preserve"><value>Choose the projects folder</value></data>
+  <data name="Purge_Scanning" xml:space="preserve"><value>Looking for projects and their build output...</value></data>
+  <data name="Purge_Selected" xml:space="preserve"><value>{0} selected, {1}</value></data>
+  <data name="Purge_Start" xml:space="preserve"><value>Scan</value></data>
+  <data name="Settings_Accent" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Settings_AccentHint" xml:space="preserve"><value>Applied at once. The Windows accent is the default.</value></data>
+  <data name="Settings_Digits" xml:space="preserve"><value>Arabic-Indic digits (123)</value></data>
+  <data name="Settings_DigitsHint" xml:space="preserve"><value>Numbers are drawn as ١٢٣ after a restart.</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>A different language needs a restart; the window is rebuilt right to left for Arabic.</value></data>
+  <data name="Settings_LanguageSystem" xml:space="preserve"><value>The Windows language</value></data>
+  <data name="Settings_Restart" xml:space="preserve"><value>Saved. Restart Disk Steward to apply the language and digits.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>The settings could not be saved.</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Settings_Summary" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>Light, dark, or the Windows setting.</value></data>
 </root>

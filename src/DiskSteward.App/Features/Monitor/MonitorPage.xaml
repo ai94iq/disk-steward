@@ -67,14 +67,19 @@
           <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Health: a status line, the machine, and the score as plain text -->
+        <!-- Health: the score as a ring, then a status line and the machine -->
         <Border Grid.ColumnSpan="5" Style="{StaticResource Surface}">
           <DockPanel>
-            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-              <TextBlock HorizontalAlignment="Right" FontSize="40" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
-                         Foreground="{Binding HealthLevel, Converter={StaticResource LoadLevelBrush}}" Text="{Binding HealthScore}" />
-              <TextBlock HorizontalAlignment="Right" Style="{StaticResource TertiaryText}" Text="{l:Tr Monitor_HealthScore}" />
-            </StackPanel>
+            <Grid DockPanel.Dock="Right" Width="120" Height="120" Margin="16,0,0,0">
+              <common:ScoreRing Value="{Binding HealthScore}" Thickness="8"
+                                Stroke="{Binding HealthLevel, Converter={StaticResource LoadLevelBrush}}"
+                                Track="{DynamicResource DividerStrokeColorDefaultBrush}" />
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock HorizontalAlignment="Center" FontSize="32" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
+                           Foreground="{Binding HealthLevel, Converter={StaticResource LoadLevelBrush}}" Text="{Binding HealthScore}" />
+                <TextBlock HorizontalAlignment="Center" Style="{StaticResource TertiaryText}" Text="{l:Tr Monitor_HealthScore}" />
+              </StackPanel>
+            </Grid>
             <StackPanel VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal">
                 <Ellipse Width="8" Height="8" Margin="0,0,10,0" VerticalAlignment="Center"

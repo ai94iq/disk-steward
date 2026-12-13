@@ -18,6 +18,12 @@ public sealed class DialogService : IDialogService
     public Task<bool> ConfirmAsync(string message) =>
         Task.FromResult(Show(message, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
 
+    public Task<string?> PickFolderAsync(string title)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = title, Multiselect = false };
+        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FolderName : null);
+    }
+
     private static MessageBoxResult Show(string message, MessageBoxButton buttons, MessageBoxImage icon)
     {
         var options = Culture.IsRtl

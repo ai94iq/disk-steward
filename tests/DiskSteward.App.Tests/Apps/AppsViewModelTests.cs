@@ -18,6 +18,7 @@ public sealed class AppsViewModelTests : IDisposable
     private string[] Binned() =>
         [.. _bin.ReceivedCalls().SelectMany(c => (IReadOnlyList<string>)c.GetArguments()[0]!)];
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
+    private readonly ISettingsLauncher _launcher = Substitute.For<ISettingsLauncher>();
     private readonly InstalledApp _tool;
     private readonly InstalledApp _big;
 
@@ -34,7 +35,8 @@ public sealed class AppsViewModelTests : IDisposable
     {
         var rules = new ProtectedPaths(new ProtectedRoots(@"Z:\Windows", [], @"Z:\ProgramData", @"Z:\Users\me", @"Z:\own", [_root]));
         return new AppsViewModel(_installed, _runner, new LeftoverFinder(rules), new LeftoverRoots([_root], []), new FolderScanner(),
-            new SafeRemover(rules, _bin, _ => true), _dialogs, Substitute.For<IDateFormatter>(), NullLogger<AppsViewModel>.Instance)
+            new SafeRemover(rules, _bin, _ => true), _dialogs, Substitute.For<IDateFormatter>(), _launcher,
+            NullLogger<AppsViewModel>.Instance)
         { PollInterval = TimeSpan.FromMilliseconds(1), PollLimit = TimeSpan.FromMilliseconds(200) };
     }
 
@@ -169,6 +171,22 @@ public sealed class AppsViewModelTests : IDisposable
         await vm.UninstallCommand.ExecuteAsync(null);
 
         Assert.Empty(vm.Leftovers);
+    }
+
+    [Fact]
+    public async Task A_store_app_opens_settings_and_runs_no_uninstaller()
+    {
+        _installed.List().Returns([StoreApp.Create("pkg", "Photos", "Microsoft", "1.0", @"C:AppsPhotos", null)]);
+        var vm = Create();
+        await vm.EnsureLoadedAsync();
+        vm.SelectedApp = vm.Apps.Single();
+        _dialogs.ConfirmAsync(Arg.Any<string>()).Returns(true);
+
+        await vm.UninstallCommand.ExecuteAsync(null);
+
+        _launcher.Received(1).OpenInstalledApps();
+        await _runner.DidNotReceiveWithAnyArgs().RunAsync(default!, TestContext.Current.CancellationToken);
+        Assert.Contains("Photos", vm.StatusText);
     }
 
     [Fact]

@@ -8,4 +8,7 @@ public interface IDialogService
     Task ShowErrorAsync(string message);
 
     Task<bool> ConfirmAsync(string message);
+
+    // Null when the user cancels the picker.
+    Task<string?> PickFolderAsync(string title);
 }

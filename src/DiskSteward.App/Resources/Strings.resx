@@ -234,4 +234,51 @@
   <data name="Theme_Dark" xml:space="preserve"><value>داكن</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>فاتح</value></data>
   <data name="Theme_System" xml:space="preserve"><value>حسب النظام</value></data>
+  <data name="Apps_Store" xml:space="preserve"><value>المتجر</value></data>
+  <data name="Apps_StoreConfirm" xml:space="preserve"><value>سيفتح هذا الإعدادات حيث يمكن إزالة {0}. هل تريد المتابعة؟</value></data>
+  <data name="Apps_StoreOpened" xml:space="preserve"><value>فُتحت الإعدادات لإزالة {0}.</value></data>
+  <data name="Clean_LogRecovered" xml:space="preserve"><value>نُسخ {0} عنصر محادثة إلى مجلد الاستعادة ({1}): {2}</value></data>
+  <data name="Clean_LogRecoverySkipped" xml:space="preserve"><value>لم يُنسخ {0} عنصر، لذلك بقي في مكانه.</value></data>
+  <data name="Installers_Age" xml:space="preserve"><value>قبل {0} يوم</value></data>
+  <data name="Installers_Count" xml:space="preserve"><value>{0} ملف، {1}</value></data>
+  <data name="Installers_Hint" xml:space="preserve"><value>ملفات التثبيت في مجلد التنزيلات وعلى سطح المكتب. لا شيء محدد، والمحدد يذهب إلى سلة المحذوفات.</value></data>
+  <data name="Installers_Nothing" xml:space="preserve"><value>لا ملفات تثبيت في التنزيلات أو على سطح المكتب.</value></data>
+  <data name="Installers_Selected" xml:space="preserve"><value>{0} محدد، {1}</value></data>
+  <data name="Installers_Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Nav_Installers" xml:space="preserve"><value>ملفات التثبيت</value></data>
+  <data name="Nav_Optimize" xml:space="preserve"><value>التحسين</value></data>
+  <data name="Nav_Purge" xml:space="preserve"><value>تنظيف المشاريع</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Optimize_ConfirmDns" xml:space="preserve"><value>تفريغ ذاكرة DNS؟</value></data>
+  <data name="Optimize_ConfirmShell" xml:space="preserve"><value>إعادة تشغيل Explorer؟ ستُغلق نوافذ الملفات المفتوحة.</value></data>
+  <data name="Optimize_DoneDns" xml:space="preserve"><value>فُرغت ذاكرة DNS.</value></data>
+  <data name="Optimize_DoneShell" xml:space="preserve"><value>أُعيد تشغيل Explorer.</value></data>
+  <data name="Optimize_Failed" xml:space="preserve"><value>فشلت الخطوة: {0}</value></data>
+  <data name="Optimize_Flush" xml:space="preserve"><value>تفريغ ذاكرة DNS</value></data>
+  <data name="Optimize_FlushHint" xml:space="preserve"><value>يُفرغ ذاكرة الأسماء المبحوث عنها، فتُقرأ العناوين من جديد.</value></data>
+  <data name="Optimize_Run" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Optimize_Shell" xml:space="preserve"><value>إعادة تشغيل Explorer</value></data>
+  <data name="Optimize_ShellHint" xml:space="preserve"><value>تُغلق نوافذ الملفات وتُحرَّر أيقونات النظام القديمة وملفاته المقفلة.</value></data>
+  <data name="Optimize_Summary" xml:space="preserve"><value>صيانة لا تحتاج صلاحيات مدير</value></data>
+  <data name="Purge_Choose" xml:space="preserve"><value>اختيار مجلد</value></data>
+  <data name="Purge_Found" xml:space="preserve"><value>{0} موضع، {1}</value></data>
+  <data name="Purge_Hint" xml:space="preserve"><value>اختر مجلداً فيه مشاريع. ستظهر مخرجات البناء هنا، دون تحديد.</value></data>
+  <data name="Purge_Nothing" xml:space="preserve"><value>لا مخرجات بناء تحت هذا المجلد. اختر مجلداً آخر.</value></data>
+  <data name="Purge_Pick" xml:space="preserve"><value>اختر مجلد المشاريع</value></data>
+  <data name="Purge_Scanning" xml:space="preserve"><value>جارٍ البحث عن المشاريع ومخرجات بنائها...</value></data>
+  <data name="Purge_Selected" xml:space="preserve"><value>{0} محدد، {1}</value></data>
+  <data name="Purge_Start" xml:space="preserve"><value>بحث</value></data>
+  <data name="Settings_Accent" xml:space="preserve"><value>لون التمييز</value></data>
+  <data name="Settings_AccentHint" xml:space="preserve"><value>يُطبَّق فوراً. لون Windows هو الافتراضي.</value></data>
+  <data name="Settings_Digits" xml:space="preserve"><value>أرقام عربية-هندية (١٢٣)</value></data>
+  <data name="Settings_DigitsHint" xml:space="preserve"><value>تظهر الأرقام بهذا الشكل بعد إعادة التشغيل.</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>تغيير اللغة يحتاج إعادة تشغيل؛ وتبني العربية النافذة من اليمين إلى اليسار.</value></data>
+  <data name="Settings_LanguageSystem" xml:space="preserve"><value>لغة Windows</value></data>
+  <data name="Settings_Restart" xml:space="preserve"><value>حُفظ. أعد تشغيل Disk Steward لتطبيق اللغة والأرقام.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>تعذر حفظ الإعدادات.</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>حُفظ.</value></data>
+  <data name="Settings_Summary" xml:space="preserve"><value>المظهر واللغة</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>فاتح أو داكن، أو كما في Windows.</value></data>
 </root>

@@ -17,15 +17,17 @@ public sealed partial class CleanViewModel : PageViewModel
     private readonly IReadOnlyList<CleanTarget> _targets;
     private readonly SafeRemover _remover;
     private readonly IDialogService _dialogs;
+    private readonly RecoveryCopy _recovery;
     private readonly ILogger _log;
 
     public CleanViewModel(CleanScanner scanner, IReadOnlyList<CleanTarget> targets, SafeRemover remover,
-        IDialogService dialogs, ILogger<CleanViewModel> log) : base(log)
+        IDialogService dialogs, RecoveryCopy recovery, ILogger<CleanViewModel> log) : base(log)
     {
         _scanner = scanner;
         _targets = targets;
         _remover = remover;
         _dialogs = dialogs;
+        _recovery = recovery;
         _log = log;
         EmptyText = Tr.Get("Clean_Nothing");
     }
@@ -123,7 +125,8 @@ public sealed partial class CleanViewModel : PageViewModel
         IsRecycling = true;
         try
         {
-            results = await Recycling.RunAsync(_remover, [.. items.Select(i => i.Path)], SafeRemover.ManyFilesBatch);
+            var keep = await CopyChatsAsync(picked, [.. items.Select(i => i.Path)]);
+            results = await Recycling.RunAsync(_remover, keep, SafeRemover.ManyFilesBatch);
         }
         finally
         {
@@ -132,8 +135,30 @@ public sealed partial class CleanViewModel : PageViewModel
         foreach (var result in results)
             _log.LogInformation("Clean recycle {Path}: {Outcome} {Error}", result.Path, result.Outcome, result.Error);
         Activity.AddRemovals(results);
+        RemoveRecycled(picked, results);
+        UpdateTotals();
+        UpdateSelection();
+        MarkQuietLoadCompleted(Categories.Count > 0);
+    }
 
-        // What went leaves the list; a place that kept some items shows only those. No rescan.
+    // A chat log is a record, not a cache, so it is copied to the recovery folder before the
+    // Recycle Bin. An item the copy could not take stays where it is.
+    private async Task<IReadOnlyList<string>> CopyChatsAsync(IReadOnlyList<CleanTargetRow> picked, IReadOnlyList<string> paths)
+    {
+        var chats = picked.Where(t => t.Finding.Target.Category == CleanCategory.AiTools)
+            .SelectMany(t => t.Finding.Items).Select(i => i.Path).ToList();
+        if (chats.Count == 0) return paths;
+        var copy = await Task.Run(() => _recovery.Copy(chats, DateTime.Now));
+        if (copy.Copied > 0)
+            Activity.Add(Tr.Format("Clean_LogRecovered", copy.Copied, SizeText.Format(copy.Bytes), copy.Folder));
+        if (copy.Skipped.Count == 0) return paths;
+        Activity.Add(Tr.Format("Clean_LogRecoverySkipped", copy.Skipped.Count), isProblem: true);
+        return [.. paths.Except(copy.Skipped)];
+    }
+
+    // What went leaves the list; a place that kept some items shows only those. No rescan.
+    private void RemoveRecycled(IReadOnlyList<CleanTargetRow> picked, IReadOnlyList<RemovalResult> results)
+    {
         var gone = SafeRemover.GoneCheck(results);
         foreach (var target in picked)
         {
@@ -152,9 +177,6 @@ public sealed partial class CleanViewModel : PageViewModel
                 Categories.Remove(category);
             }
         }
-        UpdateTotals();
-        UpdateSelection();
-        MarkQuietLoadCompleted(Categories.Count > 0);
     }
 
     private bool CanRecycle() => SelectedCount > 0 && !IsRecycling;

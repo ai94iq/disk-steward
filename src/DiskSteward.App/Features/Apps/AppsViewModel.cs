@@ -19,11 +19,13 @@ public sealed partial class AppsViewModel : PageViewModel
     private readonly SafeRemover _remover;
     private readonly IDialogService _dialogs;
     private readonly IDateFormatter _dates;
+    private readonly ISettingsLauncher _launcher;
     private readonly ILogger _log;
     private List<AppRow> _all = [];
 
     public AppsViewModel(IInstalledApps installed, IUninstallerRunner runner, LeftoverFinder finder, LeftoverRoots roots,
-        IFolderScanner folders, SafeRemover remover, IDialogService dialogs, IDateFormatter dates, ILogger<AppsViewModel> log) : base(log)
+        IFolderScanner folders, SafeRemover remover, IDialogService dialogs, IDateFormatter dates, ISettingsLauncher launcher,
+        ILogger<AppsViewModel> log) : base(log)
     {
         _installed = installed;
         _runner = runner;
@@ -33,6 +35,7 @@ public sealed partial class AppsViewModel : PageViewModel
         _remover = remover;
         _dialogs = dialogs;
         _dates = dates;
+        _launcher = launcher;
         _log = log;
         SearchText = "";
     }
@@ -98,6 +101,11 @@ public sealed partial class AppsViewModel : PageViewModel
     private async Task UninstallAsync()
     {
         if (SelectedApp is not { } row) return;
+        if (row.IsStore)
+        {
+            await OpenStoreRemovalAsync(row);
+            return;
+        }
         // Name the program as well: the name and the command both come from the registry entry.
         var program = Core.Apps.UninstallCommand.Parse(row.App.UninstallString).FileName;
         if (!await _dialogs.ConfirmAsync(Tr.Format("Apps_Confirm", row.Name, program))) return;
@@ -138,6 +146,16 @@ public sealed partial class AppsViewModel : PageViewModel
         {
             IsBusy = false;
         }
+    }
+
+    // Windows removes a Store package itself, and that removal is not reversible, so the page
+    // hands the user to Settings instead of running anything.
+    private async Task OpenStoreRemovalAsync(AppRow row)
+    {
+        if (!await _dialogs.ConfirmAsync(Tr.Format("Apps_StoreConfirm", row.Name))) return;
+        _launcher.OpenInstalledApps();
+        StatusText = Tr.Format("Apps_StoreOpened", row.Name);
+        Log(StatusText);
     }
 
     private bool CanUninstall() => SelectedApp is not null && !IsBusy;
