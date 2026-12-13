@@ -2,6 +2,14 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+- A volume whose Recycle Bin is set to delete permanently (NukeOnDelete) was still offered removal:
+  the setting was read under the device path instead of the volume's brace GUID, so it never matched.
+  A live test on a scratch VHD found it and now proves the refusal, and the key name is pinned by a
+  test.
+
 ## [1.0.0] - 2026-12-13
 
 ### Stable
