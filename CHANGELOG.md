@@ -4,6 +4,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- Optimize page: flush the DNS cache, or restart Explorer to clear stale shell icons and locked
+  shell files. Both need no admin and neither deletes anything.
+- Purge page: pick a folder of projects, and their build output (node_modules, bin, obj, target,
+  dist and similar) is listed unticked and recycled on request.
+- Installers page: installer files left in Downloads and on the Desktop, with age and size.
+- Settings page: theme, accent colour, language and Arabic-Indic digits, saved as each one changes.
+  Theme and accent apply at once; a language change asks for a restart.
+- Apps lists Store packages beside registry apps. Removing one opens Windows Settings, where
+  Windows removes it, instead of running anything itself.
+- AI chat items are copied to `%LOCALAPPDATA%\DiskSteward\recovery` before they are recycled, so
+  a chat can be read again after it left the Recycle Bin.
+- Monitor shows the health score as a ring around the number.
+
 ### Changed
 - Monitor reads bolder: the CPU, memory and health numbers are larger and
   take their load color (calm, caution, heavy) instead of plain text. Numbers

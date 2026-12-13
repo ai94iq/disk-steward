@@ -69,6 +69,27 @@ for ($a = 0; $a -lt 170; $a++) {
 [IO.Directory]::CreateDirectory([IO.Path]::Combine($Root, "shortcuts")) | Out-Null
 [IO.Directory]::CreateDirectory([IO.Path]::Combine($Root, "RecycleBin")) | Out-Null
 
+# Installers: what a download folder tends to hold.
+$installers = [ordered]@{
+    "VSCodeSetup-x64.exe" = 95MB; "node-v22.11.0-x64.msi" = 28MB
+    "Git-2.47.0-64-bit.exe" = 61MB; "7z2408-x64.exe" = 2MB
+}
+[IO.Directory]::CreateDirectory([IO.Path]::Combine($Root, "installers")) | Out-Null
+foreach ($name in $installers.Keys) {
+    $stream = [IO.File]::Create([IO.Path]::Combine($Root, "installers", $name))
+    $stream.SetLength($installers[$name]); $stream.Dispose()
+}
+
+# Purge: two projects and their build output.
+$web = [IO.Path]::Combine($Root, "projects", "web")
+[IO.File]::WriteAllText([IO.Path]::Combine($web, "package.json"), "{}")
+Tree ([IO.Path]::Combine($web, "node_modules")) 2 8 3 6KB
+Fill ([IO.Path]::Combine($web, "dist")) 60 24KB "js"
+$api = [IO.Path]::Combine($Root, "projects", "api")
+[IO.File]::WriteAllText([IO.Path]::Combine($api, "Api.csproj"), "<Project />")
+Fill ([IO.Path]::Combine($api, "bin")) 40 64KB "dll"
+Fill ([IO.Path]::Combine($api, "obj")) 30 8KB "cache"
+
 $files = [IO.Directory]::EnumerateFiles($Root, "*", [IO.SearchOption]::AllDirectories) | ForEach-Object { [IO.FileInfo]::new($_).Length } | Measure-Object -Sum
 $folders = @([IO.Directory]::EnumerateDirectories($Root, "*", [IO.SearchOption]::AllDirectories)).Count
 "sandbox ready: $($files.Count) files, $folders folders, $([math]::Round($files.Sum / 1GB, 1)) GB in $Root ($([int]$clock.Elapsed.TotalSeconds) s)"

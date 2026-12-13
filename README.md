@@ -49,6 +49,14 @@ Pass `--no-pause` to skip the final key press.
 - **Analyze:** a tree of drives and folders with used space against capacity.
   Folders list at once and measure in the background. Locked rows show why
   they cannot be removed.
+- **Optimize:** two non-admin steps: flush the DNS cache, or restart Explorer
+  to let go of stale icons and locked shell files. Nothing is deleted.
+- **Purge:** pick a folder of projects and their build output (node_modules,
+  bin, obj, target, dist and similar) is listed, unticked, for the Recycle Bin.
+- **Installers:** installer files left in Downloads and on the Desktop, with
+  their age and size, unticked.
+- **Settings:** theme, accent colour, language and Arabic-Indic digits. Theme
+  and accent apply at once; a language change asks for a restart.
 
 | Clean | Apps | Analyze |
 |---|---|---|
@@ -61,7 +69,9 @@ moves items to the Recycle Bin. Every removal goes through `SafeRemover`,
 which resolves junctions and links to the real path, re-checks
 `ProtectedPaths` (Windows, Program Files, ProgramData, drive roots, the
 profile and its known folders, system files such as the page file) and refuses
-drives without a Recycle Bin rather than deleting.
+drives without a Recycle Bin rather than deleting. AI chat logs are copied to
+a recovery folder first. Store apps are handed to Windows Settings to remove,
+never removed by the app.
 
 ## License
 
