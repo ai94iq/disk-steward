@@ -3,7 +3,19 @@
 1. Move CHANGELOG `Unreleased` entries under the new version heading with today's date.
 2. Bump `Version` in `Directory.Build.props` (MAJOR.MINOR.PATCH, always higher than the last shipped MSI).
 3. Run `package.bat`.
-4. Sign `DiskSteward.exe`, then rebuild and sign the MSI.
+4. Sign `DiskSteward.exe`, then rebuild and sign the MSI. Signing needs a code-signing
+   certificate in the current user's store and `signtool.exe` from the Windows SDK; neither
+   ships with the app or the repo. Without them the CI MSI is unsigned, which is what v0.1.0,
+   v0.2.0 and v0.2.1 shipped. With a certificate:
+
+   ```
+   signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a artifacts\publish\win-x64\DiskSteward.exe
+   dotnet build installer\DiskSteward.Installer.wixproj -c Release -o artifacts\installer -v q
+   signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a artifacts\installer\en-US\DiskSteward-Setup-X.Y.Z.msi
+   ```
+
+   The exe is signed before the MSI is packaged, so the MSI carries the signed exe; the MSI is
+   then signed itself.
 5. Test on a Windows 10 22H2 VM and on Windows 11, as a standard user: fresh install, upgrade from the previous MSI, launch, uninstall (user data must remain), downgrade blocked.
 6. Commit: `repo: build: release vX.Y.Z` with the changelog summary in the body.
 7. Tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
