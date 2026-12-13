@@ -13,4 +13,5 @@ public sealed record InstalledApp(
     string UninstallString,
     string? InstallLocation,
     string? IconPath = null,
-    AppSource Source = AppSource.Registry);
+    AppSource Source = AppSource.Registry,
+    bool StoreSigned = false);

@@ -17,4 +17,11 @@ public sealed class ProcessRunner : IProcessRunner
         Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true });
         return Task.CompletedTask;
     }
+
+    public bool IsRunning(string name)
+    {
+        var processes = Process.GetProcessesByName(name);
+        foreach (var process in processes) process.Dispose();
+        return processes.Length > 0;
+    }
 }

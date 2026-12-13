@@ -10,6 +10,8 @@ public sealed class WindowsOptimizer(IProcessRunner runner) : IMaintenanceSteps
 
     private static string Explorer => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
 
+    private static readonly TimeSpan ShellStartWait = TimeSpan.FromSeconds(2);
+
     public async Task<StepResult> FlushDnsAsync(CancellationToken ct)
     {
         var code = await runner.RunAsync(Ipconfig, "/flushdns", ct);
@@ -17,10 +19,12 @@ public sealed class WindowsOptimizer(IProcessRunner runner) : IMaintenanceSteps
     }
 
     // taskkill reports 128 when Explorer was already gone; starting it again is still right.
+    // The page only reports success once the shell is actually back.
     public async Task<StepResult> RestartShellAsync(CancellationToken ct)
     {
         await runner.RunAsync(TaskKill, "/f /im explorer.exe", ct);
         await runner.StartAsync(Explorer, "");
-        return new StepResult(true, null);
+        await Task.Delay(ShellStartWait, ct);
+        return runner.IsRunning("explorer") ? new StepResult(true, null) : new StepResult(false, "Explorer did not come back.");
     }
 }

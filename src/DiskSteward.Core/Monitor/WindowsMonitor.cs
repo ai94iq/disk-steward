@@ -13,6 +13,7 @@ public sealed class WindowsMonitor : IMonitorService
 {
     private const int TopProcessCount = 5;
     private const byte NoBattery = 128;
+    private const byte UnknownBattery = 255;
     private readonly Lazy<DeviceInfo> _device = new(ReadDevice);
     private readonly Dictionary<int, TimeSpan> _processCpu = [];
     private CpuTimes _cpu;
@@ -89,7 +90,9 @@ public sealed class WindowsMonitor : IMonitorService
     }
 
     private static BatteryInfo? ReadBattery() =>
-        NativeMethods.GetSystemPowerStatus(out var power) && power.BatteryFlag != NoBattery && power.BatteryLifePercent <= 100
+        NativeMethods.GetSystemPowerStatus(out var power)
+        && power.BatteryFlag is not (NoBattery or UnknownBattery)
+        && power.BatteryLifePercent <= 100
             ? new BatteryInfo(power.BatteryLifePercent, power.AcLineStatus == 1)
             : null;
 

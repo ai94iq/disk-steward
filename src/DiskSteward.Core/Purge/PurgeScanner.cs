@@ -31,7 +31,7 @@ public sealed class PurgeScanner(IFolderScanner folders)
         while (pending.TryDequeue(out var item))
         {
             ct.ThrowIfCancellationRequested();
-            if (!Directory.Exists(item.Folder) || LocalPath.CrossesLink(item.Folder)) continue;
+            if (!Directory.Exists(item.Folder) || !LocalPath.IsOnLocalDrive(item.Folder) || LocalPath.CrossesLink(item.Folder)) continue;
             if (IsProject(item.Folder)) CollectArtifacts(item.Folder, found, progress, ct);
             if (item.Depth >= MaxDepth) continue;
             foreach (var child in Subfolders(item.Folder)) pending.Enqueue((child, item.Depth + 1));

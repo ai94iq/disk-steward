@@ -8,7 +8,8 @@ public sealed partial record UninstallCommand(string FileName, string Arguments)
 {
     public static UninstallCommand Parse(string command)
     {
-        var text = command.Trim();
+        // Registry strings can be REG_EXPAND_SZ, so %ProgramFiles% arrives unexpanded.
+        var text = Environment.ExpandEnvironmentVariables(command.Trim());
         var msi = MsiProduct().Match(text);
         // The system's own msiexec by full path, not whichever one the search order finds.
         if (text.StartsWith("msiexec", StringComparison.OrdinalIgnoreCase) && msi.Success)

@@ -23,6 +23,17 @@ public sealed class StoreAppsTests
         var app = new InstalledApp("k", "Tool", null, null, 1, null, "u", null);
 
         Assert.Equal(AppSource.Registry, app.Source);
+        Assert.False(app.StoreSigned);
+    }
+
+    [Fact]
+    public void A_sideloaded_package_is_still_a_package_row()
+    {
+        var app = StoreApp.Create("pkg", "Tool", "Acme", "1.0", @"C:AppsTool", null, storeSigned: false);
+
+        Assert.Equal(AppSource.Store, app.Source);
+        Assert.False(app.StoreSigned);
+        Assert.Equal("", app.UninstallString);
     }
 
     [Fact]

@@ -8,6 +8,7 @@ public sealed class WindowsOptimizerTests
     {
         public List<(string File, string Arguments)> Run { get; } = [];
         public List<(string File, string Arguments)> Started { get; } = [];
+        public bool ShellIsRunning { get; set; } = true;
 
         public Task<int> RunAsync(string file, string arguments, CancellationToken ct)
         {
@@ -20,6 +21,8 @@ public sealed class WindowsOptimizerTests
             Started.Add((file, arguments));
             return Task.CompletedTask;
         }
+
+        public bool IsRunning(string name) => ShellIsRunning;
     }
 
     [Fact]
@@ -52,5 +55,16 @@ public sealed class WindowsOptimizerTests
         Assert.True(result.Ok);
         Assert.Equal("/f /im explorer.exe", Assert.Single(runner.Run).Arguments);
         Assert.EndsWith("explorer.exe", Assert.Single(runner.Started).File);
+    }
+
+    [Fact]
+    public async Task A_shell_that_does_not_come_back_is_reported_as_failed()
+    {
+        var runner = new FakeRunner { ShellIsRunning = false };
+
+        var result = await new WindowsOptimizer(runner).RestartShellAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(result.Ok);
+        Assert.Contains("Explorer", result.Error);
     }
 }

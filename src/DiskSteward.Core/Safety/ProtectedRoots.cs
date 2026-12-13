@@ -17,7 +17,7 @@ public sealed record ProtectedRoots(
         var profile = Folder(Environment.SpecialFolder.UserProfile);
         string[] known =
         [
-            Folder(Environment.SpecialFolder.Desktop),
+            DiskSteward.Core.Safety.KnownFolders.DesktopPath() is { Length: > 0 } desktop ? desktop : Folder(Environment.SpecialFolder.Desktop),
             Folder(Environment.SpecialFolder.MyDocuments),
             Folder(Environment.SpecialFolder.MyPictures),
             Folder(Environment.SpecialFolder.MyMusic),
@@ -26,7 +26,7 @@ public sealed record ProtectedRoots(
             Folder(Environment.SpecialFolder.ApplicationData),
             Folder(Environment.SpecialFolder.LocalApplicationData),
             Path.Combine(profile, "AppData", "LocalLow"),
-            Path.Combine(profile, "Downloads"),
+            DiskSteward.Core.Safety.KnownFolders.DownloadsPath() is { Length: > 0 } downloads ? downloads : Path.Combine(profile, "Downloads"),
             Environment.GetEnvironmentVariable("OneDrive") ?? "",
             // Public and every other profile on the machine: other local users can write in
             // them, and recycling one whole would take someone else's files.

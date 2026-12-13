@@ -16,7 +16,7 @@ public sealed class InstallerScanner
         var found = new List<InstallerFile>();
         foreach (var folder in folders)
         {
-            if (!Directory.Exists(folder) || LocalPath.CrossesLink(folder)) continue;
+            if (!Directory.Exists(folder) || !LocalPath.IsOnLocalDrive(folder) || LocalPath.CrossesLink(folder)) continue;
             try
             {
                 found.AddRange(Directory.EnumerateFiles(folder, "*", SearchOption.TopDirectoryOnly)

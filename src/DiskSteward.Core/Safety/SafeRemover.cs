@@ -1,7 +1,9 @@
 namespace DiskSteward.Core.Safety;
 
 // The only way the app removes anything. It takes a list the user confirmed, re-checks each
-// path at the moment of removal, and recycles; it never deletes permanently.
+// path at the moment of removal, and asks Windows to recycle it. A drive whose bin is missing,
+// switched off or disabled by policy is refused, and an item too large for the bin prompts before
+// Windows destroys it.
 public sealed class SafeRemover(ProtectedPaths rules, IRecycleBin bin, Func<string, bool> isRecyclableDrive, Func<string, string?>? resolveRealPath = null)
 {
     // Resolves junctions and symlinks to the real target. The default asks Windows; tests pass
