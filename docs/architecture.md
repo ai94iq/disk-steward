@@ -22,7 +22,7 @@ Every page ViewModel derives from `PageViewModel` (Idle, Loading, Loaded, Empty,
 
 ## Removal path
 
-Clean, Apps leftovers, Analyze, Purge and Installers all end in `SafeRemover`, which resolves links, re-checks `ProtectedPaths` at the moment of removal and refuses a drive without a Recycle Bin. AI chat items are copied to `%LOCALAPPDATA%\DiskSteward\recovery` before they leave. Store apps are removed in Windows Settings, never by the app, and Optimize deletes nothing.
+Clean, Apps leftovers, Analyze, Purge and Installers all end in `SafeRemover`, which resolves links, re-checks `ProtectedPaths` at the moment of removal, and refuses a drive whose bin is missing, switched off for the drive or disabled by policy (checked with SHQueryRecycleBin and the NoRecycleFiles and NukeOnDelete policies). AI chat items are copied to `%LOCALAPPDATA%\DiskSteward\recovery` before they leave. Store apps are removed in Windows Settings, never by the app, and Optimize deletes nothing.
 
 ## Feature map
 

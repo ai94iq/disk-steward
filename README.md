@@ -64,14 +64,16 @@ Pass `--no-pause` to skip the final key press.
 
 ## Safety
 
-Nothing is removed without ticking it and confirming, and removal only ever
-moves items to the Recycle Bin. Every removal goes through `SafeRemover`,
-which resolves junctions and links to the real path, re-checks
-`ProtectedPaths` (Windows, Program Files, ProgramData, drive roots, the
-profile and its known folders, system files such as the page file) and refuses
-drives without a Recycle Bin rather than deleting. AI chat logs are copied to
-a recovery folder first. Store apps are handed to Windows Settings to remove,
-never removed by the app.
+Nothing is removed without ticking it and confirming. Every removal goes through
+`SafeRemover`, which asks Windows to move the item to the Recycle Bin,
+resolves junctions and links to the real path, and re-checks `ProtectedPaths`
+(Windows, Program Files, ProgramData, drive roots, the profile and its known
+folders, system files such as the page file). A drive without a usable Recycle
+Bin (not fixed local storage, or switched off for the drive, or disabled by
+policy) is refused rather than deleted from, and an item larger than the bin
+prompts before Windows destroys it. AI chat logs are copied to a recovery
+folder first. Store apps are handed to Windows Settings to remove, never
+removed by the app.
 
 ## License
 

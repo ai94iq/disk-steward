@@ -2,6 +2,29 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- A fixed drive whose Recycle Bin is switched off for the drive, or disabled by the
+  NoRecycleFiles policy, is refused before any removal instead of deleting for good while the app
+  says Recycled. The check asks the shell and the policy once per volume.
+- An uninstall command that uses %variables% is expanded before it runs, so a per-user entry
+  such as %ProgramFiles%\App\uninst.exe starts instead of doing nothing.
+- Apps lists every removable package, not only Store-signed ones, and marks a sideloaded MSIX as
+  a package. The date column says "Updated" for packages, because a Store update resets it.
+- The Explorer restart reports failure when the shell did not come back, instead of success.
+- Downloads and Desktop come from the shell known-folder API, so a Downloads folder moved to
+  another drive is protected.
+- A path over the shell's 259 character limit, or a \\?\ device path, is refused with a
+  reason before the Recycle Bin call instead of an opaque hex code.
+- Leftover, installer and purge scans check the drive is local before they stat a path, so a
+  registry install folder or a picked root on a share is never opened over SMB.
+- A battery reporting the documented unknown flag (255) is left out of Monitor.
+
+### Changed
+- Recycle calls are serialized: the shell does not document SHFileOperation as safe to enter
+  twice at once, and Clean and Analyze can both recycle.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

@@ -231,8 +231,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6p
         <li><h3>You tick and confirm</h3><p>Nothing is removed without a tick and a confirmation. Nothing starts ticked.</p></li>
         <li><h3>Links resolve</h3><p>Junctions and links are resolved to the real path before anything moves.</p></li>
         <li><h3>Protected paths re-checked</h3><p>The path is checked against <code>ProtectedPaths</code> again, right then.</p></li>
-        <li><h3>No Recycle Bin, no removal</h3><p>A drive without a Recycle Bin is refused rather than deleted from.</p></li>
-        <li class="end"><h3>Recycle Bin</h3><p>The item is moved there. You can restore it.</p></li>
+        <li><h3>No usable Recycle Bin, no removal</h3><p>A drive that is not fixed local storage, or whose bin is switched off or disabled by policy, is refused rather than deleted from.</p></li>
+        <li class="end"><h3>Recycle Bin</h3><p>The item is moved there. You can restore it. An item larger than the bin prompts before Windows destroys it.</p></li>
       </ol>
       <div class="guard">
         <div class="panel">
