@@ -10,36 +10,51 @@ public interface IRecyclePolicy
     bool DeletesPermanently(string volumeRoot);
 }
 
+// The registry reads behind the policy, so the key names and DWORD values can be tested without
+// writing to the machine.
+public interface IRegistryFlags
+{
+    bool HasDword(RegistryHive hive, string path, string name);
+}
+
 // The documented settings that switch a bin off: NoRecycleFiles (machine or user policy) and
 // NukeOnDelete on one volume's BitBucket entry.
 [SupportedOSPlatform("windows")]
-public sealed class WindowsRecyclePolicy : IRecyclePolicy
+public sealed class WindowsRecyclePolicy(IRegistryFlags? flags = null) : IRecyclePolicy
 {
     private const string PoliciesExplorer = @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
     private const string BitBucketVolumes = @"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume";
 
+    private readonly IRegistryFlags _flags = flags ?? new RegistryFlags();
+
     public bool DeletesPermanently(string volumeRoot) =>
         PolicyDeletesPermanently() || VolumeDeletesPermanently(volumeRoot);
 
-    private static bool PolicyDeletesPermanently() =>
-        ReadFlag(Registry.LocalMachine, PoliciesExplorer, "NoRecycleFiles")
-        || ReadFlag(Registry.CurrentUser, PoliciesExplorer, "NoRecycleFiles");
+    private bool PolicyDeletesPermanently() =>
+        _flags.HasDword(RegistryHive.LocalMachine, PoliciesExplorer, "NoRecycleFiles")
+        || _flags.HasDword(RegistryHive.CurrentUser, PoliciesExplorer, "NoRecycleFiles");
 
-    private static bool VolumeDeletesPermanently(string volumeRoot)
+    private bool VolumeDeletesPermanently(string volumeRoot)
     {
+        if (!OperatingSystem.IsWindows()) return false;
         var name = new StringBuilder(64);
         if (!GetVolumeNameForVolumeMountPointW(volumeRoot, name, (uint)name.Capacity)) return false;
         var volume = name.ToString().TrimEnd('\\');
-        return volume.Length > 0 && ReadFlag(Registry.CurrentUser, $@"{BitBucketVolumes}\{volume}", "NukeOnDelete");
-    }
-
-    private static bool ReadFlag(RegistryKey hive, string path, string name)
-    {
-        using var key = hive.OpenSubKey(path);
-        return key?.GetValue(name) is int value && value == 1;
+        return volume.Length > 0 && _flags.HasDword(RegistryHive.CurrentUser, $@"{BitBucketVolumes}\{volume}", "NukeOnDelete");
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetVolumeNameForVolumeMountPointW(string mountPoint, StringBuilder name, uint size);
+
+    [SupportedOSPlatform("windows")]
+    private sealed class RegistryFlags : IRegistryFlags
+    {
+        public bool HasDword(RegistryHive hive, string path, string name)
+        {
+            using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Default);
+            using var key = root.OpenSubKey(path);
+            return key?.GetValue(name) is int value && value == 1;
+        }
+    }
 }
