@@ -6,7 +6,7 @@
 4. Sign `DiskSteward.exe`, then rebuild and sign the MSI. Signing needs a code-signing
    certificate in the current user's store and `signtool.exe` from the Windows SDK; neither
    ships with the app or the repo. Without them the CI MSI is unsigned, which is what every
-   release so far, up to v1.0.1, shipped. With a certificate:
+   release so far, up to v1.0.2, shipped. With a certificate:
 
    ```
    signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a artifacts\publish\win-x64\DiskSteward.exe
