@@ -2,6 +2,19 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [1.0.2] - 2026-12-14
+
+### Added
+- tools/test-direct.ps1 runs the three test suites directly for shells where dotnet test cannot
+  complete the MTP handshake, and reports each suite plus the totals (275 tests at this version).
+- tools/verify-recycle-bin.ps1 checks the removal guard against Windows on a scratch VHD: a usable
+  volume is offered, a volume set to delete permanently is refused, and the key and VHD are removed.
+- docs/testing.md records the normal test route, the direct route and the live guard check.
+
+### Changed
+- The release checklist ends the VM step with the live guard check, and the README links the testing
+  page.
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed
